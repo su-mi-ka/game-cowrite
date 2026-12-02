@@ -1,0 +1,1 @@
+{"name":"game-cowrite","version":"0.1.0","private":true,"license":"MIT","type":"module","main":"dist/main.js","scripts":{"build":"tsc","start":"npm run build && electron .","test":"npm run build && node scripts/run-tests.mjs"},"devDependencies":{"@types/node":"^22.0.0","electron":"^39.0.0","playwright":"^1.56.0","typescript":"^5.9.0"}}

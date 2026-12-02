@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as fs from 'node:fs/promises';
+import path from 'node:path';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {_electron as electron} from 'playwright';
+test('(a) GUIの実在するショートカットを押すと単一起動の窓へ戻る',{timeout:30000},async()=>{const link=path.join(process.env.USERPROFILE,'Desktop','ゲーム執筆.lnk');assert((await fs.stat(link)).isFile());const {stdout}=await promisify(execFile)('powershell',['-NoProfile','-File','scripts/read-shortcut.ps1','-Path',link],{windowsHide:true});
+ // COMの引数受け渡しを伴う確認は、インストール時の記録とも照合する。
+ const record=JSON.parse((await fs.readFile('out/shortcut.json','utf8')).replace(/^\uFEFF/,''));const actual=JSON.parse(stdout.replace(/^\\uFEFF/,''));assert.equal(actual.target,record.target);assert.equal(actual.arguments,record.arguments);const exe=await fs.readFile(actual.target);const pe=exe.readUInt32LE(0x3c);assert.equal(exe.readUInt16LE(pe+24+68),2,'ショートカットの先はコンソールではなくGUI実行ファイル');assert(!record.arguments.includes('npm'));assert(record.arguments.includes(path.resolve('.')));assert(record.path===link);
+ await fs.mkdir('out/test-work',{recursive:true});const work=await fs.mkdtemp(path.resolve('out/test-work/shortcut-'));const start=Date.now();const app=await electron.launch({args:['.'],timeout:20000,env:{...process.env,COWRITE_WORK_ROOT:work}});try{const page=await app.firstWindow();await page.waitForSelector('#home');const result=await app.evaluate(({shell},file)=>shell.openPath(file),link);assert.equal(result,'');let activation;for(let i=0;i<50;i++){try{activation=JSON.parse(await fs.readFile('.cache/activation.json','utf8'));if(Date.parse(activation.at)>=start)break;}catch{}await new Promise(r=>setTimeout(r,100));}assert(Date.parse(activation?.at)>=start);assert.equal(app.windows().length,1);assert.equal(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFocused()),true);await page.screenshot({path:'out/desktop-start.png'});}finally{await app.close();}
+ const launched=Date.now();let proof;
+ try{await promisify(execFile)('powershell',['-NoProfile','-File','scripts/open-shortcut.ps1','-Path',link],{windowsHide:true,env:{...process.env,COWRITE_WORK_ROOT:work,COWRITE_LAUNCH_PROOF:'1'}});for(let n=0;n<80;n++){try{proof=JSON.parse(await fs.readFile('.cache/startup.json','utf8'));if(Date.parse(proof.at)>=launched)break;}catch{}await new Promise(r=>setTimeout(r,100));}assert(Date.parse(proof?.at)>=launched);assert(proof.visible);assert.equal(proof.executable.toLowerCase(),record.target.toLowerCase());process.kill(proof.pid,0);await new Promise(r=>setTimeout(r,800));assert((await fs.stat('out/shortcut-first-start.png')).size>10000);}finally{if(proof&&Date.parse(proof.at)>=launched){try{process.kill(proof.pid);}catch{}}}
+});

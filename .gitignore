@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.cache/
+out/test-work/
+**/.cowrite/
+test/fixtures/game/.vscode/
+out/shots/*.bak_*
+out/shots/*.png
+out/paint-proof.json
+out/capture-diagnostics.json
+out/acceptance/
+out/custom-debug.json
+out/declared-signals.jsonl
+out/declared-errors.txt
+out/to-window-luna*.txt
+out/previous-game-shortcut.lnk
+# editing backups (X.bak_<what>_<date>): kept on disk, not tracked (2026-11-21)
+*.bak_*
+# テストの見本（scripts/setup-fixtures.mjs で手元のコピーから作る・再配布しない）
+projects/
+test/fixtures/game/
+test/fixtures/wolf/
+docs/ウディタ見本/

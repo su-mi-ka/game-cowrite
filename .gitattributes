@@ -1,0 +1,4 @@
+* text=auto
+test/fixtures/** -text
+projects/** -text
+*.png -text

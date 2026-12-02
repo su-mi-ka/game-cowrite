@@ -1,0 +1,12 @@
+{
+ "version": 1,
+ "name": "星を運ぶ配達人 — 独自ゲーム",
+ "launch": {"type":"html","file":"index.html"},
+ "signal": {"type":"event","name":"cowrite:show"},
+ "slots": [
+  {"id":"scene.title","file":"story.json","locator":{"type":"json","path":["name"]},"scene":"星の港","kind":"UI"},
+  {"id":"ui.next","file":"story.json","locator":{"type":"json","path":["ui","next"]},"scene":"星の港","kind":"UI"},
+  {"id":"gate.welcome","file":"story.json","locator":{"type":"json","path":["nodes",0,"text"]},"scene":"星の港","speaker":"灯台守","kind":"台詞","limits":{"characters":80}},
+  {"id":"gate.reply","file":"story.json","locator":{"type":"json","path":["nodes",1,"text"]},"scene":"星の港","speaker":"配達人","kind":"台詞","limits":{"characters":80}}
+ ]
+}
